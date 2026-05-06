@@ -4,7 +4,7 @@ Tags: analytics, conversion-optimization, session-recording, datalayer, behavior
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,12 +46,13 @@ When a site is connected, the plugin may send:
 These requests are required so Monolytics can create or reuse the correct connected site and keep WordPress plugin settings aligned with the canonical Monolytics domain configuration.
 
 Service website: https://monolytics.app/
-Privacy policy: https://monolytics.app/privacy_policy
-Terms of use: https://monolytics.app/terms_of_use
+WordPress integration page: https://monolytics.app/integrations/wordpress/
+Privacy policy: https://monolytics.app/privacy-policy/
+Terms of use: https://monolytics.app/terms-of-use/
 
 == Installation ==
 
-1. Upload the plugin zip through the WordPress plugin installer, or install it from the WordPress.org plugin directory once it is published.
+1. Install `Monolytics` from the WordPress.org plugin directory, or upload the plugin zip through the WordPress plugin installer.
 2. Activate `Monolytics`.
 3. Open `Monolytics` in the WordPress admin sidebar.
 4. Click `Connect Monolytics`.
@@ -79,6 +80,10 @@ No. Disconnecting or uninstalling removes the local WordPress-side connection st
 
 == Changelog ==
 
+= 1.1.4 =
+
+* Updates the plugin homepage and public listing links to the current Monolytics WordPress integration page.
+
 = 1.1.3 =
 
 * See the GitHub release notes or `CHANGELOG.md` for the full list of changes in this version.
@@ -93,6 +98,6 @@ No. Disconnecting or uninstalling removes the local WordPress-side connection st
 
 == Upgrade Notice ==
 
-= 1.1.3 =
+= 1.1.4 =
 
-Review the latest GitHub release notes before upgrading.
+Updates the plugin homepage and public listing links to the current Monolytics WordPress integration page.

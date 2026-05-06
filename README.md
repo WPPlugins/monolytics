@@ -9,7 +9,8 @@ Current status:
 - WordPress.org-ready listing metadata and release workflows are in place
 - plugin approval and SVN access are in place
 - the repository now includes the first public WordPress.org listing asset pack
-- first public WordPress.org publish still requires merge to `main`, the next release tag, and a manual publish run for that tag
+- the first public WordPress.org publish is live at `https://wordpress.org/plugins/monolytics/`
+- the next WordPress.org metadata update should publish `monolytics-wordpress-plugin-v1.1.4`, which fixes the public plugin homepage URL to `https://monolytics.app/integrations/wordpress/`
 
 Canonical repo docs:
 
@@ -91,7 +92,7 @@ gh workflow run "Publish to WordPress.org" \
 
 If listing assets or `readme.txt` changed after the last GitHub release, merge those changes first and publish the next release tag instead of reusing the older one.
 
-Owner-side prerequisites that still sit outside repository automation:
+Operator decisions that still sit outside repository automation:
 
-- final publisher account and support-contact confirmation
-- intentional operator decision about which release tag should become the first public WordPress.org directory version
+- confirming which release tag should become the next live WordPress.org directory version
+- verifying the WordPress.org workflow log and live listing after any manual publish run
