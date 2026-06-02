@@ -2,9 +2,9 @@
 Contributors: monolytics
 Tags: analytics, conversion-optimization, session-recording, datalayer, behavior-analytics
 Requires at least: 6.8
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,10 @@ No. Disconnecting or uninstalling removes the local WordPress-side connection st
 
 == Changelog ==
 
+= 1.1.5 =
+
+* Declares compatibility with WordPress 7.0 after verification.
+
 = 1.1.4 =
 
 * Updates the plugin homepage and public listing links to the current Monolytics WordPress integration page.
@@ -97,6 +101,10 @@ No. Disconnecting or uninstalling removes the local WordPress-side connection st
 * See the GitHub release notes or `CHANGELOG.md` for the full list of changes in this version.
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+
+Declares compatibility with WordPress 7.0 after verification.
 
 = 1.1.4 =
 

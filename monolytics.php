@@ -3,7 +3,7 @@
  * Plugin Name: Monolytics
  * Plugin URI:  https://monolytics.app/integrations/wordpress/
  * Description: Connect your WordPress site to Monolytics and manage the installation directly from your WordPress admin panel.
- * Version: 1.1.4
+ * Version: 1.1.5
  * Author: Monolytics
  * Author URI: https://monolytics.app/
  * Text Domain: monolytics
@@ -15,7 +15,7 @@
 
 defined('ABSPATH') || exit;
 
-define('MONOLYTICS_PLUGIN_VERSION', '1.1.4');
+define('MONOLYTICS_PLUGIN_VERSION', '1.1.5');
 define('MONOLYTICS_PLUGIN_FILE', __FILE__);
 define('MONOLYTICS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('MONOLYTICS_PLUGIN_URL', plugin_dir_url(__FILE__));

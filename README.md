@@ -4,13 +4,13 @@ Official Monolytics plugin repository for WordPress.
 
 Current status:
 
-- initial PHP runtime scaffold is in place
+- PHP runtime, admin connection surface, auth/callback flow, and tests are in place
 - local packaging script, CI artifact build, and manual GitHub-token release flow are in place
 - WordPress.org-ready listing metadata and release workflows are in place
 - plugin approval and SVN access are in place
-- the repository now includes the first public WordPress.org listing asset pack
-- the first public WordPress.org publish is live at `https://wordpress.org/plugins/monolytics/`
-- the next WordPress.org metadata update should publish `monolytics-wordpress-plugin-v1.1.4`, which fixes the public plugin homepage URL to `https://monolytics.app/integrations/wordpress/`
+- the repository includes the initial WordPress.org listing asset pack
+- the public WordPress.org listing is live at `https://wordpress.org/plugins/monolytics/`
+- as of 2026-05-09, source metadata, latest GitHub Release, and WordPress.org all report `1.1.4`; that release fixes the public plugin homepage URL to `https://monolytics.app/integrations/wordpress/`
 
 Canonical repo docs:
 
@@ -20,6 +20,8 @@ Canonical repo docs:
 - `docs/ai-spec/features/wordpress-plugin.md`
 - `docs/ai-spec/playbooks/release-versioning.md`
 - `docs/ai-spec/playbooks/wordpress-org-submission-pack.md`
+- `docs/current-state/monolytics-wordpress-plugin-source-map-2026-05-09.md`
+- `docs/runbooks/plugin-release-and-publication-evidence.md`
 
 Repository scope:
 
