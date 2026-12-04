@@ -6,6 +6,7 @@ final class StateStore
 {
     const OPTION_NAME = 'monolytics_plugin_state';
     const ACTIVATION_REDIRECT_OPTION = 'monolytics_plugin_activation_redirect';
+    const ERROR_REPORTING_OPTION = 'monolytics_error_reporting_enabled';
 
     public function getState()
     {
@@ -22,7 +23,7 @@ final class StateStore
 
     public function persistNormalizedState()
     {
-        $state = $this->getState();
+        $state = $this->readFreshState();
         update_option(self::OPTION_NAME, $state, false);
 
         return $state;
@@ -56,7 +57,11 @@ final class StateStore
 
     public function applyRemoteStatus(array $status_response)
     {
-        $state = $this->getState();
+        $state = $this->readFreshState();
+        if (!$this->hasInstallation($state)) {
+            return;
+        }
+
         $timestamp = $this->getCurrentTimestamp();
 
         $state['connected'] = !empty($status_response['connected']);
@@ -109,7 +114,7 @@ final class StateStore
 
     public function updateInstallationTokens(array $token_response)
     {
-        $state = $this->getState();
+        $state = $this->readFreshState();
         $state['installation_access_token'] = (string) $token_response['access_token'];
         $state['installation_refresh_token'] = (string) $token_response['refresh_token'];
 
@@ -123,7 +128,7 @@ final class StateStore
 
     public function setLocalTrackingEnabled($enabled)
     {
-        $state = $this->getState();
+        $state = $this->readFreshState();
         $state['local_tracking_enabled'] = (bool) $enabled;
 
         update_option(self::OPTION_NAME, $state, false);
@@ -131,17 +136,37 @@ final class StateStore
 
     public function setTrackDataLayer($enabled)
     {
-        $state = $this->getState();
+        $state = $this->readFreshState();
         $state['track_data_layer'] = (bool) $enabled;
 
         update_option(self::OPTION_NAME, $state, false);
     }
 
-    public function flashNotice($type, $message)
+    public function isErrorReportingEnabled()
+    {
+        return '1' === (string) get_option(self::ERROR_REPORTING_OPTION, '0');
+    }
+
+    public function setErrorReportingEnabled($enabled)
+    {
+        update_option(self::ERROR_REPORTING_OPTION, $enabled ? '1' : '0', false);
+    }
+
+    /**
+     * Stores the notice the next admin page load shows once.
+     *
+     * @param string $detail Technical text shown below the message, such as the transport error.
+     * @param string $event  The connection event the notice reports (`connected`,
+     *                       `connection_lost`), so the page shows it in the status
+     *                       summary instead of as a second notice.
+     */
+    public function flashNotice($type, $message, $detail = '', $event = '')
     {
         set_transient($this->getNoticeTransientKey(), array(
             'type' => (string) $type,
             'message' => (string) $message,
+            'detail' => (string) $detail,
+            'event' => (string) $event,
         ), MINUTE_IN_SECONDS);
     }
 
@@ -166,6 +191,21 @@ final class StateStore
         delete_transient($key);
 
         return is_string($verifier) && '' !== $verifier ? $verifier : null;
+    }
+
+    private function readFreshState()
+    {
+        wp_cache_delete(self::OPTION_NAME, 'options');
+        wp_cache_delete('notoptions', 'options');
+
+        return $this->getState();
+    }
+
+    private function hasInstallation(array $state)
+    {
+        return '' !== $state['installation_id']
+            && '' !== $state['installation_access_token']
+            && '' !== $state['installation_refresh_token'];
     }
 
     private function getDefaults()

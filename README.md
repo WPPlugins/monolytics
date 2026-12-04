@@ -5,12 +5,12 @@ Official Monolytics plugin repository for WordPress.
 Current status:
 
 - PHP runtime, admin connection surface, auth/callback flow, and tests are in place
-- local packaging script, CI artifact build, and manual GitHub-token release flow are in place
-- WordPress.org-ready listing metadata and release workflows are in place
+- local packaging script, CI package build, and the tag release workflows are in place
+- WordPress.org-ready listing metadata is in place
 - plugin approval and SVN access are in place
 - the repository includes the initial WordPress.org listing asset pack
 - the public WordPress.org listing is live at `https://wordpress.org/plugins/monolytics/`
-- as of 2026-05-09, source metadata, latest GitHub Release, and WordPress.org all report `1.1.4`; that release fixes the public plugin homepage URL to `https://monolytics.app/integrations/wordpress/`
+- the plugin directory carries `1.1.5`, the last release of the retired flow; the source carries the placeholder version `0.0.0`, and the first tag release is `v1.6.0`
 
 Canonical repo docs:
 
@@ -18,9 +18,10 @@ Canonical repo docs:
 - `CLAUDE.md`
 - `docs/ai-spec/core.md`
 - `docs/ai-spec/features/wordpress-plugin.md`
+- `docs/ai-spec/playbooks/branch-pr-and-release-flow.md`
 - `docs/ai-spec/playbooks/release-versioning.md`
 - `docs/ai-spec/playbooks/wordpress-org-submission-pack.md`
-- `docs/current-state/monolytics-wordpress-plugin-source-map-2026-05-09.md`
+- `docs/knowledge/source-map.md`
 - `docs/runbooks/plugin-release-and-publication-evidence.md`
 
 Repository scope:
@@ -36,8 +37,8 @@ Out of scope:
 
 Cross-repo note:
 
-- Cloud/backend contracts for this plugin still live in `monolytics/monolytics`
-- if plugin work requires backend/API changes, deliver those changes in the Monolytics monorepo and keep the linked Linear issue/PR chain synchronized
+- Cloud/backend contracts for this plugin still live in `monolytics/monolytics-app`
+- if plugin work requires backend/API changes, deliver those changes in the Monolytics monorepo under a related GitHub issue and keep both issue/PR chains linked by URL
 
 ## Development
 
@@ -50,51 +51,45 @@ Common local commands:
 - `composer package:smoke`
 - `composer package`
 
+The declared runtime floor is PHP 7.4. CI packages on its final patch,
+PHP 7.4.33, and separately verifies PHP 8.2.30 compatibility. CI uses an
+immutable `setup-php` revision and a checksum-verified, job-local Composer
+2.10.2; these versions change only in an intentional toolchain update.
+
 Packaging output:
 
-- local package script writes the installable zip to `build/monolytics-<version>.zip`
-- package smoke test validates the zip from a clean temporary checkout and asserts the `monolytics/` root folder plus `monolytics.php` bootstrap
+- `composer package` writes the unversioned installable zip to `build/monolytics-0.0.0.zip`; the source carries the placeholder version `0.0.0`
+- the release package `build/monolytics-<version>.zip` is built only by the release workflow of a tag, which stamps the tag's version into it
+- package smoke test validates both builds from a clean temporary copy and asserts the `monolytics/` root folder plus `monolytics.php` bootstrap
 
 ## Release Model
 
-This repository now follows a WordPress.org-first release path:
+A release is a tag. Merging to `main` releases nothing.
 
-- version bumps and changelog edits flow through a dedicated manual `chore(release): …` PR that updates `monolytics.php`, `readme.txt`, and `CHANGELOG.md` together
-- merging that PR to `main` is followed by a local `gh release create --target main --generate-notes` call using the operator's personal `gh auth token`, which creates the canonical tag and GitHub Release
-- `Release Plugin Package` runs from `release.published` and attaches the installable plugin zip to that GitHub Release
-- `pull_request`, `push` to `main`, and `workflow_dispatch` run `Build Plugin Package` for validation and upload an installable GitHub Actions artifact whose downloaded zip can be uploaded directly to WordPress
-- `Publish to WordPress.org` is a separate manual workflow with an approval boundary and WordPress.org SVN credentials
-- WordPress.org publish does not auto-run when GitHub creates a release; an operator must trigger it intentionally for the exact release tag that should go live
+- `pull_request`, `push` to `main`, and `workflow_dispatch` run `Build Plugin Package` as validation only: it builds the unversioned package, runs Plugin Check, installs the package on a disposable WordPress, and stores nothing
+- the owner dispatches `Release Start` from `main`; after `Build Plugin Package` is green on that commit it creates the next immutable `vX.Y.0` tag (the first one is `v1.6.0`) and its GitHub Release with notes only
+- `Release Staging` builds the package once for the tag, stores it in the organization's release archives bucket, installs it on a disposable WordPress, and runs the runtime smoke
+- the owner dispatches `Release Production` on the tag; it publishes the very package staging stored to WordPress.org SVN, without rebuilding, in the `wordpress-org` GitHub environment, and can roll back to an older tag
+- the version lives only in the tag: no commit carries it, and `CHANGELOG.md` is history up to `1.1.5`
+- the `readme.txt` changelog entry of a release is generated from the `feat` and `fix` pull request titles merged since the previous release
 
-Required release metadata:
+The flow is in `docs/ai-spec/playbooks/branch-pr-and-release-flow.md`; the owner's steps and their evidence are in `docs/runbooks/plugin-release-and-publication-evidence.md`.
 
-- plugin version in `monolytics.php`
-- matching `Stable tag` in `readme.txt`
-- WordPress.org-compatible plugin headers and readme sections
+Release configuration the workflows read:
 
-Required GitHub secrets for WordPress.org publication:
+- variables `RELEASE_ARCHIVES_BUCKET` and `RELEASE_ARCHIVES_S3_ENDPOINT`, secrets `RELEASE_ARCHIVES_S3_ACCESS_KEY_ID` and `RELEASE_ARCHIVES_S3_SECRET_ACCESS_KEY`; they are provisioned from the Monolytics infrastructure repository and must exist before the first tag release
+- secrets `WPORG_PLUGIN_SLUG`, `WPORG_SVN_USERNAME`, and `WPORG_SVN_PASSWORD` for WordPress.org publication
+- secret `SENTRY_AUTH_TOKEN` and variables `SENTRY_ORG` and `SENTRY_PROJECT_WORDPRESS_PLUGIN` for the optional Sentry release
 
-- `WPORG_PLUGIN_SLUG`
-- `WPORG_SVN_USERNAME`
-- `WPORG_SVN_PASSWORD`
+No release-specific PAT is required: every workflow uses the built-in `${{ github.token }}`.
 
-No release-specific PAT is required — `Release Plugin Package` and `Build Plugin Package` use the built-in `${{ github.token }}`, and GitHub Releases are created locally with the operator's personal `gh auth token`.
-
-Optional WordPress.org listing assets can live in `.wordpress-org/assets/` and will be synced to the WordPress.org `assets/` directory by the publish workflow.
+Optional WordPress.org listing assets can live in `.wordpress-org/assets/` and are synced to the WordPress.org `assets/` directory when Release Production publishes a tag.
 
 Use `.wordpress-org/assets/README.md` as the canonical filename and screenshot blueprint for those assets.
 
-Operator command for publishing an already-created GitHub release tag to WordPress.org:
+If listing assets or `readme.txt` changed after the last release, merge those changes first; they reach WordPress.org with the next release tag.
 
-```bash
-gh workflow run "Publish to WordPress.org" \
-  -R monolytics/monolytics-wordpress-plugin \
-  -f release_tag=monolytics-wordpress-plugin-vX.Y.Z
-```
+Owner decisions that sit outside repository automation:
 
-If listing assets or `readme.txt` changed after the last GitHub release, merge those changes first and publish the next release tag instead of reusing the older one.
-
-Operator decisions that still sit outside repository automation:
-
-- confirming which release tag should become the next live WordPress.org directory version
-- verifying the WordPress.org workflow log and live listing after any manual publish run
+- starting a release and running production on its tag
+- verifying the Release Production log and the live listing after publication

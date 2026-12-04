@@ -2,9 +2,18 @@
 
 namespace MonolyticsWordPress\Support;
 
+use MonolyticsWordPress\StateStore;
+
 final class SentryReporter
 {
     const DSN = 'https://5ea0339fd518d3a7ad59e6b89fe90db6@o1358954.ingest.us.sentry.io/4511151529263104';
+
+    private $stateStore;
+
+    public function __construct(?StateStore $state_store = null)
+    {
+        $this->stateStore = $state_store ?: new StateStore();
+    }
 
     public function captureRuntimeException($event, \RuntimeException $exception, array $context = array())
     {
@@ -70,7 +79,7 @@ final class SentryReporter
 
     private function isReportingEnabled($event, \RuntimeException $exception, array $context, array $site_context)
     {
-        $enabled = !empty($site_context['publicly_connectable']);
+        $enabled = !empty($site_context['publicly_connectable']) && $this->stateStore->isErrorReportingEnabled();
 
         if (function_exists('apply_filters')) {
             $enabled = apply_filters(
